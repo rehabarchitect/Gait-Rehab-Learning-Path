@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gait Rehab Learning Path — RehabArchitect</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0d0f;
+      --surface: #111518;
+      --surface-2: #161b1f;
+      --border: #1e2529;
+      --border-bright: #2a3238;
+      --accent: #4af0c4;
+      --accent-dim: #1a6b55;
+      --accent-glow: rgba(74, 240, 196, 0.12);
+      --text-primary: #e8edf0;
+      --text-secondary: #7a909a;
+      --text-muted: #3d4f58;
+      --l1: #4af0c4;
+      --l2: #4ab8f0;
+      --l3: #a074f5;
+      --l4: #f0744a;
+      --l1-dim: rgba(74,240,196,0.08);
+      --l2-dim: rgba(74,184,240,0.08);
+      --l3-dim: rgba(160,116,245,0.08);
+      --l4-dim: rgba(240,116,74,0.08);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: 'Sarabun', sans-serif;
+      font-weight: 300;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* ── NOISE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; z-index: 0; opacity: 0.4;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.2rem 2rem;
+      border-bottom: 1px solid var(--border);
+      background: rgba(10,13,15,0.85);
+      backdrop-filter: blur(16px);
+    }
+
+    .nav-brand {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.1rem;
+      color: var(--accent);
+      text-decoration: none;
+      letter-spacing: 0.02em;
+    }
+
+    .nav-links { display: flex; gap: 1.5rem; align-items: center; }
+
+    .nav-links a {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      text-decoration: none;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+
+    .nav-badge {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      padding: 0.25rem 0.6rem;
+      border: 1px solid var(--accent-dim);
+      color: var(--accent);
+      border-radius: 2px;
+      letter-spacing: 0.06em;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 8rem 2rem 4rem;
+      position: relative; overflow: hidden;
+    }
+
+    .hero-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 60px 60px;
+      opacity: 0.3;
+      mask-image: radial-gradient(ellipse 80% 60% at 50% 100%, black 30%, transparent 100%);
+    }
+
+    .hero-accent-line {
+      position: absolute; top: 0; left: 50%; width: 1px;
+      height: 40vh;
+      background: linear-gradient(to bottom, transparent, var(--accent));
+      opacity: 0.4;
+    }
+
+    .hero-tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--accent);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.2s ease forwards;
+    }
+
+    .hero-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2.8rem, 7vw, 5.5rem);
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.35s ease forwards;
+    }
+
+    .hero-title em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .hero-sub {
+      max-width: 560px;
+      color: var(--text-secondary);
+      font-size: 1rem;
+      line-height: 1.7;
+      margin-bottom: 2.5rem;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.5s ease forwards;
+    }
+
+    .hero-meta {
+      display: flex; gap: 2rem; flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.65s ease forwards;
+    }
+
+    .hero-meta-item {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+    }
+
+    .hero-meta-item span {
+      display: block;
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      margin-top: 0.2rem;
+    }
+
+    .hero-free-badge {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      border-radius: 2px;
+      background: var(--accent-glow);
+      opacity: 0;
+      animation: fadeUp 0.8s 0.8s ease forwards;
+      margin-bottom: 2rem;
+    }
+
+    /* ── SECTION ── */
+    section { padding: 5rem 2rem; max-width: 1100px; margin: 0 auto; position: relative; }
+
+    .section-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--accent);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+    }
+
+    .section-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+
+    .section-title em { font-style: italic; color: var(--accent); }
+
+    .section-desc {
+      color: var(--text-secondary);
+      max-width: 520px;
+      margin-bottom: 3rem;
+    }
+
+    /* ── PHILOSOPHY ROW ── */
+    .philosophy-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .philosophy-item {
+      padding: 2rem 1.5rem;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      transition: background 0.3s;
+    }
+    .philosophy-item:last-child { border-right: none; }
+    .philosophy-item:hover { background: var(--surface-2); }
+
+    .philosophy-num {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--accent);
+      margin-bottom: 0.75rem;
+      letter-spacing: 0.1em;
+    }
+
+    .philosophy-text {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* ── LEARNING PATH ── */
+    .path-container {
+      position: relative;
+    }
+
+    .path-spine {
+      position: absolute;
+      left: 2.2rem;
+      top: 0; bottom: 0;
+      width: 1px;
+      background: linear-gradient(to bottom, var(--accent), var(--l2), var(--l3), var(--l4));
+      opacity: 0.3;
+    }
+
+    .level-card {
+      position: relative;
+      margin-bottom: 1.5rem;
+      padding-left: 5.5rem;
+      opacity: 0;
+      transform: translateX(-20px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .level-card.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .level-dot {
+      position: absolute;
+      left: 1.6rem;
+      top: 2rem;
+      width: 1.3rem; height: 1.3rem;
+      border-radius: 50%;
+      border: 2px solid currentColor;
+      background: var(--bg);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 2;
+    }
+
+    .level-dot::after {
+      content: '';
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .level-inner {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      overflow: hidden;
+      transition: border-color 0.3s, background 0.3s;
+      cursor: pointer;
+    }
+
+    .level-inner:hover { background: var(--surface-2); }
+
+    .level-header {
+      padding: 1.5rem 2rem;
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.3s;
+    }
+
+    .level-inner.open .level-header {
+      border-bottom-color: var(--border);
+    }
+
+    .level-badge {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.62rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 2px;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .level-num {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      margin-bottom: 0.4rem;
+    }
+
+    .level-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.3rem;
+      line-height: 1.2;
+      margin-bottom: 0.5rem;
+    }
+
+    .level-desc {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .level-toggle {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      transition: transform 0.3s, color 0.2s;
+      flex-shrink: 0;
+      margin-top: 0.2rem;
+    }
+
+    .level-inner.open .level-toggle { transform: rotate(180deg); color: var(--accent); }
+
+    .level-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.5s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    .level-inner.open .level-body { max-height: 2000px; }
+
+    .level-body-inner { padding: 2rem; }
+
+    /* topics grid */
+    .topics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .topic-item {
+      display: flex; align-items: flex-start; gap: 0.75rem;
+      padding: 1rem 1.2rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .topic-item:hover { border-color: var(--border-bright); background: var(--surface); }
+
+    .topic-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 0.1rem; }
+
+    .topic-text { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5; }
+    .topic-text strong { display: block; color: var(--text-primary); font-weight: 500; margin-bottom: 0.2rem; font-size: 0.88rem; }
+
+    /* resources row */
+    .resources-row {
+      display: flex; flex-wrap: wrap; gap: 0.6rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .resource-chip {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.35rem 0.8rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.06em;
+      border: 1px solid var(--border-bright);
+      color: var(--text-secondary);
+      border-radius: 2px;
+      text-decoration: none;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .resource-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .resource-chip.internal { border-color: var(--accent-dim); color: var(--accent); }
+
+    /* level colors */
+    .l1 { color: var(--l1); }
+    .l2 { color: var(--l2); }
+    .l3 { color: var(--l3); }
+    .l4 { color: var(--l4); }
+
+    .l1-card { border-color: rgba(74,240,196,0.2); }
+    .l2-card { border-color: rgba(74,184,240,0.2); }
+    .l3-card { border-color: rgba(160,116,245,0.2); }
+    .l4-card { border-color: rgba(240,116,74,0.2); }
+
+    .badge-l1 { background: var(--l1-dim); color: var(--l1); border: 1px solid rgba(74,240,196,0.3); }
+    .badge-l2 { background: var(--l2-dim); color: var(--l2); border: 1px solid rgba(74,184,240,0.3); }
+    .badge-l3 { background: var(--l3-dim); color: var(--l3); border: 1px solid rgba(160,116,245,0.3); }
+    .badge-l4 { background: var(--l4-dim); color: var(--l4); border: 1px solid rgba(240,116,74,0.3); }
+
+    /* ── PROGRESS TRACKER ── */
+    .progress-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 2rem;
+      margin-bottom: 3rem;
+    }
+
+    .progress-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .progress-title {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    .progress-reset {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      background: none; border: none; cursor: pointer;
+      letter-spacing: 0.08em;
+      transition: color 0.2s;
+    }
+    .progress-reset:hover { color: var(--text-secondary); }
+
+    .level-progress-row {
+      display: flex; align-items: center; gap: 1rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .level-progress-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      width: 5rem;
+      letter-spacing: 0.06em;
+    }
+
+    .progress-bar-track {
+      flex: 1;
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    .progress-pct {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      width: 2.5rem;
+      text-align: right;
+    }
+
+    /* checkboxes inside topics */
+    .topic-check {
+      width: 1rem; height: 1rem;
+      border: 1px solid var(--border-bright);
+      border-radius: 2px;
+      flex-shrink: 0;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.2s, border-color 0.2s;
+      margin-top: 0.15rem;
+    }
+
+    .topic-check.checked {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .topic-check.checked::after {
+      content: '✓';
+      font-size: 0.6rem;
+      color: var(--bg);
+      font-weight: 700;
+    }
+
+    /* ── TOOLS SECTION ── */
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .tool-card {
+      padding: 2rem 1.5rem;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      text-decoration: none;
+      display: block;
+      transition: background 0.3s;
+      position: relative;
+    }
+
+    .tool-card:hover { background: var(--surface-2); }
+
+    .tool-card-tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      color: var(--accent);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+    }
+
+    .tool-card-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.1rem;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .tool-card-desc {
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .tool-card-arrow {
+      position: absolute;
+      top: 1.5rem; right: 1.5rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      transition: color 0.2s, transform 0.2s;
+    }
+
+    .tool-card:hover .tool-card-arrow { color: var(--accent); transform: translate(2px,-2px); }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2.5rem 2rem;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: gap;
+      gap: 1rem;
+    }
+
+    .footer-brand {
+      font-family: 'DM Serif Display', serif;
+      font-size: 0.95rem;
+      color: var(--accent);
+    }
+
+    .footer-links {
+      display: flex; gap: 1.5rem; flex-wrap: wrap;
+    }
+
+    .footer-links a {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .footer-links a:hover { color: var(--accent); }
+
+    .footer-note {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.62rem;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── DIVIDER ── */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 0;
+    }
+
+    /* ── SCROLL HINT ── */
+    .scroll-hint {
+      display: flex; align-items: center; gap: 0.5rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      letter-spacing: 0.1em;
+      margin-top: 3rem;
+      opacity: 0;
+      animation: fadeUp 0.8s 1s ease forwards;
+    }
+
+    .scroll-hint::before {
+      content: '';
+      width: 1px; height: 40px;
+      background: linear-gradient(to bottom, transparent, var(--text-muted));
+      display: block;
+    }
+
+    @media (max-width: 600px) {
+      nav { padding: 1rem; }
+      .nav-links { gap: 0.8rem; }
+      .hero { padding: 7rem 1.2rem 3rem; }
+      section { padding: 3.5rem 1.2rem; }
+      .path-spine { left: 1rem; }
+      .level-card { padding-left: 3rem; }
+      .level-dot { left: 0.35rem; }
+      footer { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a class="nav-brand" href="https://rehabarchitect.github.io/rehabarchitect.com/">Rehab Architect</a>
+    <div class="nav-links">
+      <a href="https://rehabarchitect.github.io/Prawit-Prakosre-CV/">CV</a>
+      <a href="https://rehabarchitect.github.io/RAGT-comparison/">RAGT Compare</a>
+      <a href="https://rehabarchitect.github.io/RehabArchitect-Lab/">Lab</a>
+      <span class="nav-badge">FREE · OPEN ACCESS</span>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-accent-line"></div>
+
+    <p class="hero-tag">RehabArchitect · Clinical Education · Open Access</p>
+    <h1 class="hero-title">Gait Rehab<br><em>Learning Path</em></h1>
+
+    <div class="hero-free-badge">
+      ◎ &nbsp;FREE · ไม่มีค่าคอร์ส · ไม่มีค่าอบรม
+    </div>
+
+    <p class="hero-sub">
+      เส้นทางการเรียนรู้การฟื้นฟูการเดินสำหรับนักกายภาพบำบัดและนักศึกษา PT
+      จาก foundation จนถึง robotic rehabilitation — เรียนได้ทุกที่ ทุกเวลา
+    </p>
+
+    <div class="hero-meta">
+      <div class="hero-meta-item">LEVELS<span>4 ระดับ</span></div>
+      <div class="hero-meta-item">TOPICS<span>24+ หัวข้อ</span></div>
+      <div class="hero-meta-item">TOOLS<span>Clinical tools</span></div>
+      <div class="hero-meta-item">BY<span>ประวิตร พระโคศรี, M.Sc. PT</span></div>
+    </div>
+
+    <div class="scroll-hint">SCROLL TO EXPLORE</div>
+  </div>
+
+  <hr class="divider" />
+
+  <!-- PHILOSOPHY -->
+  <section>
+    <p class="section-label">01 — Philosophy</p>
+    <h2 class="section-title">ทำไมถึง<em>ฟรี</em></h2>
+    <p class="section-desc">ความรู้ระดับ specialist ไม่ควรถูกล็อกไว้หลัง paywall ของคอร์สอบรม PT ทุกคนในทุกพื้นที่ควรเข้าถึงได้เท่ากัน</p>
+
+    <div class="philosophy-row">
+      <div class="philosophy-item">
+        <div class="philosophy-num">01</div>
+        <div class="philosophy-text">ความรู้ที่อยู่ในโรงพยาบาลใหญ่ไม่ควรหยุดอยู่แค่นั้น — PT ในอำเภอห่างไกลสมควรได้รับเครื่องมือที่ดีเท่ากัน</div>
+      </div>
+      <div class="philosophy-item">
+        <div class="philosophy-num">02</div>
+        <div class="philosophy-text">clinical reasoning ดีขึ้นได้โดยไม่ต้องบินมา workshop ในกรุงเทพ — ถ้ามีเนื้อหาที่ถูกออกแบบมาดีพอ</div>
+      </div>
+      <div class="philosophy-item">
+        <div class="philosophy-num">03</div>
+        <div class="philosophy-text">เทคโนโลยีขั้นสูงควรถูก demystify — นักศึกษา PT ควรรู้จัก exoskeleton ก่อนจบ ไม่ใช่หลังทำงานมา 10 ปี</div>
+      </div>
+      <div class="philosophy-item">
+        <div class="philosophy-num">04</div>
+        <div class="philosophy-text">ผู้ป่วยได้ประโยชน์มากที่สุดเมื่อ PT ทุกคนในระบบมีความรู้ที่ดี — ไม่ใช่แค่คนที่อยู่ในศูนย์ความเป็นเลิศ</div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- PROGRESS TRACKER -->
+  <section>
+    <p class="section-label">02 — Your Progress</p>
+    <h2 class="section-title">ติดตาม<em>ความก้าวหน้า</em></h2>
+    <p class="section-desc">บันทึกไว้ใน browser ของคุณ — ไม่ต้อง login ไม่มีการเก็บข้อมูล</p>
+
+    <div class="progress-section">
+      <div class="progress-header">
+        <span class="progress-title">LEARNING PROGRESS</span>
+        <button class="progress-reset" onclick="resetProgress()">↺ RESET</button>
+      </div>
+      <div id="progress-display">
+        <div class="level-progress-row">
+          <span class="level-progress-label l1">LEVEL 1</span>
+          <div class="progress-bar-track"><div class="progress-bar-fill" id="pb1" style="width:0%;background:var(--l1)"></div></div>
+          <span class="progress-pct" id="pp1">0%</span>
+        </div>
+        <div class="level-progress-row">
+          <span class="level-progress-label l2">LEVEL 2</span>
+          <div class="progress-bar-track"><div class="progress-bar-fill" id="pb2" style="width:0%;background:var(--l2)"></div></div>
+          <span class="progress-pct" id="pp2">0%</span>
+        </div>
+        <div class="level-progress-row">
+          <span class="level-progress-label l3">LEVEL 3</span>
+          <div class="progress-bar-track"><div class="progress-bar-fill" id="pb3" style="width:0%;background:var(--l3)"></div></div>
+          <span class="progress-pct" id="pp3">0%</span>
+        </div>
+        <div class="level-progress-row">
+          <span class="level-progress-label l4">LEVEL 4</span>
+          <div class="progress-bar-track"><div class="progress-bar-fill" id="pb4" style="width:0%;background:var(--l4)"></div></div>
+          <span class="progress-pct" id="pp4">0%</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- LEARNING PATH -->
+  <section>
+    <p class="section-label">03 — Curriculum</p>
+    <h2 class="section-title">เส้นทาง<em>การเรียนรู้</em></h2>
+    <p class="section-desc">คลิกที่แต่ละ level เพื่อดูหัวข้อย่อย — ทำเครื่องหมายหัวข้อที่เรียนรู้แล้ว</p>
+
+    <div class="path-container">
+      <div class="path-spine"></div>
+
+      <!-- LEVEL 1 -->
+      <div class="level-card" data-level="1">
+        <div class="level-dot l1"></div>
+        <div class="level-inner l1-card" id="card1">
+          <div class="level-header" onclick="toggleLevel(1)">
+            <div>
+              <div class="level-num l1">LEVEL 01</div>
+              <div class="level-title">Gait Foundations</div>
+              <div class="level-desc">พื้นฐานการเดินปกติ การวิเคราะห์การเดิน และการเดินในทางพยาธิวิทยา — จุดเริ่มต้นที่จำเป็นก่อนก้าวไปสู่ clinical decision making</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.5rem;">
+              <span class="level-badge badge-l1">FOUNDATION</span>
+              <span class="level-toggle">▾</span>
+            </div>
+          </div>
+          <div class="level-body" id="body1">
+            <div class="level-body-inner">
+              <div class="topics-grid" id="topics1">
+                <div class="topic-item" data-level="1" data-idx="0">
+                  <div class="topic-check" onclick="toggleCheck(this)"></div>
+                  <div class="topic-icon">🚶</div>
+                  <div class="topic-text"><strong>Normal Gait Cycle</strong>กายวิภาคและ biomechanics ของการเดินปกติ — stance, swing, loading response</div>
+                </div>
+                <div class="topic-item" data-level="1" data-idx="1">
+                  <div class="topic-check" onclick="toggleCheck(this)"></div>
+                  <div class="topic-icon">📐</div>
+                  <div class="topic-text"><strong>Gait Parameters</strong>cadence, step length, stride length, gait speed — วัดและแปลผลอย่างไร</div>
+                </div>
+                <div class="topic-item" data-level="1" data-idx="2">
+                  <div class="topic-check" onclick="toggleCheck(this)"></div>
+                  <div class="topic-icon">👁️</div>
+                  <div class="topic-text"><strong>Observational Gait Analysis</strong>การดูและบันทึก gait deviation ด้วยตาเปล่าอย่างเป็นระบบ</div>
+                </div>
+                <div class="topic-item" data-level="1" data-idx="3">
+                  <div class="topic-check" onclick="toggleCheck(this)"></div>
+                  <div class="topic-icon">⚡</div>
+                  <div class="topic-text"><strong>Pathological Gait Patterns</strong>hemiplegic, scissor, steppage, Trendelenburg — กลไกและสาเหตุ</div>
+                </div>
+                <div class="topic-item" data-level="1" data-idx="4">
+                  <div class="topic-check" onclick="toggleCheck(this)"></div>
+                  <div class="topic-icon">📏</div>
+                  <div class="topic-text"><strong>Outcome Measures</strong>10MWT, 6MWT, 5MWT, TUG, FAC — เลือกใช้เมื่อไหร่ อย่างไร</div>
+                </div>
+                <div class="topic-item" data-level="1" data-idx="5">
+                  <div class="topic-check" onclick="toggleCheck(this)"></div>
+                  <div class="topic-icon">🧠</div>
+                  <div class="topic-text"><strong>Neuroplasticity & Motor Learning</strong>หลักการเรียนรู้การเคลื่อนไหวที่รองรับ gait rehabilitation</div>
+                </div>
+              </div>
+              <div class="resources-row">
+                <span style="font-family:'DM Mono',monospace;font-size:0.65rem;color:var(--text-muted);letter-spacing:0.08em;align-self:center;">RESOURCES :</span>
+                <a class="resource-chip" href="https://rehabarchitect.github.io/RehabArchitect-Lab/" target="_blank">→ RehabArchitect Lab</a>
+                <span class="resource-chip">Perry & Burnfield: Gait Analysis</span>
+                <span class="resource-chip">Observational Gait Analysis (RLA)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LEVEL 2 -->
+      <div class="level-card" data-level="2">
+        <div class="level-dot l2"></div>
+        <div class="level-inner l2-card" id="card2">
+          <div class="level-header" onclick="toggleLevel(2)">
+            <div>
+              <div class="level-num l2">LEVEL 02</div>
+              <div class="level-title">Clinical Decision Making</div>
+              <div class="level-desc">การคัดเลือกผู้ป่วย การประเมินความพร้อม การตั้งเป้าหมาย และ outcome monitoring — จากข้อมูลสู่การตัดสินใจทางคลินิก</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.5rem;">
+              <span class="level-badge badge-l2">CLINICAL</span>
+              <span class="level-toggle">▾</span>
+            </div>
+          </div>
+          <div class="level-body" id="body2">
+            <div class="level-body-inner">
+              <div class="topics-grid" id="topics2">
+                <div class="topic-item" data-level="2" data-idx="0">
+                  <div class="topic-check" onclick="toggleCheck(this)"></div>
+                  <div class="topic-icon">🔍</div>
+                  <div class="topic-text"><strong>Patient Selection Framework</strong>เกณฑ์การคัดเลือกผู้ป่วยสำหรับ gait rehabilitation — indications และ contraindications</div>
+                </div>
+                <div class="topic-item" data-level="2" data-idx="1">
+                  <div class="topic-check" onclick="toggleCheck(this)"></div>
+                  <div class="topic-icon">✅</div>
+                  <div class="topic-text"><strong>RAGT Readiness Assessment</strong>8 domains การประเมินความพร้อมก่อน robotic gait training</div>
+                </div>
+                <div class="topic-item" data-level="2" data-idx="2">
+                  <div class="topic-check" onclick="toggleCheck(this)"></div>
+                  <div class="topic-icon">🎯</div>
+                  <div class="topic-text"><strong>Goal Setting in Gait Rehab</strong>SMART goals, functional goals, patient-centered goal negotiation</div>
+                </div>
+                <div class="topic-item" data-level="2" data-idx="3">
+                  <div class="topic-check" onclick="toggleCheck(this)"></div>
+                  <div class="topic-icon">📊</div>
+                  <div class="topic-text"><strong>Outcome Monitoring & Progression</strong>วัดผล ตีความ และปรับโปรแกรมตาม trajectory ของผู้ป่วย</div>
+                </div>
+                <div class="topic-item" data-level="2" data-idx="4">
+                  <div class="topic-check" onclick="toggleCheck(this)"></div>
+                  <div class="topic-icon">⚠️</div>
+                  <div class="topic-text"><strong>Safety Monitoring</strong>vital signs, spasticity, pain, fatigue — จุดหยุดและการปรับแผน</div>
+                </div>
+                <div class="topic-item" data-level="2" data-idx="5">
+                  <div class="topic-check" onclick="toggleCheck(this)"></div>
+                  <div class="topic-icon">🗺️</div>
+                  <div class="topic-text"><strong>Clinical Reasoning Flowchart</strong>แผนผังการตัดสินใจเลือก modality ที่เหมาะสมสำหรับแต่ละผู้ป่วย</div>
+                </div>
+              </div>
+              <div class="resources-row">
+                <span style="font-family:'DM Mono',monospace;font-size:0.65rem;color:var(--text-muted);letter-spacing:0.08em;align-self:center;">RESOURCES :</span>
+                <a class="resource-chip internal" href="https://rehabarchitect.github.io/RAGT-Readiness-Score-Tool-V1/" target="_blank">→ RG-RST Scoring Tool</a>
+                <a class="resource-chip internal" href="https://rehabarchitect.github.io/RehabArchitect-Lab/" target="_blank">→ Case Archive</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LEVEL 3 -->
+      <div class="level-card" data-level="3">
+        <div class="level-dot l3"></div>
+        <div class="level-inner l3-card" id="card3">
+          <div class="level-header" onclick="toggleLevel(3)">
+            <div>
+              <div class="level-num l3">LEVEL 03</div>
+              <div class="level-title">Technology Integration</div>
+              <div class="level-desc">Robotic gait training systems, exoskeleton, และ assistive technology — เข้าใจ platform ความแตกต่าง และการเลือกใช้อย่างมีเหตุผล</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.5rem;">
+              <span class="level-badge badge-l3">TECHNOLOGY</span>
+              <span class="level-toggle">▾</span>
+            </div>
+          </div>
+          <div class="level-body" id="body3">
+            <div class="level-body-inner">
+              <div class="topics-grid" id="topics3">
+                <div class="topic-item" data-level="3" data-idx="0">
+                  <div class="topic-check" onclick="toggleCheck(this)"></div>
+                  <div class="topic-icon">🤖</div>
+                  <div class="topic-text"><strong>RAGT Systems Overview</strong>End-effector vs exoskeleton — หลักการทำงาน ข้อดีข้อเสีย และ clinical application</div>
+                </div>
+                <div class="topic-item" data-level="3" data-idx="1">
+                  <div class="topic-check" onclick="toggleCheck(this)"></div>
+                  <div class="topic-icon">⚙️</div>
+                  <div class="topic-text"><strong>HIWIN MRG-P100</strong>End-effector system, body specs, contraindications, parameter settings, spasticity detection</div>
+                </div>
+                <div class="topic-item" data-level="3" data-idx="2">
+                  <div class="topic-check" onclick="toggleCheck(this)"></div>
+                  <div class="topic-icon">🦿</div>
+                  <div class="topic-text"><strong>EksoNR Exoskeleton</strong>Wearable exoskeleton, fitting protocol, assist-as-needed, overground ambulation, safety</div>
+                </div>
+                <div class="topic-item" data-level="3" data-idx="3">
+                  <div class="topic-check" onclick="toggleCheck(this)"></div>
+                  <div class="topic-icon">🔄</div>
+                  <div class="topic-text"><strong>R-GAIT (BTL)</strong>End-effector + BWS, 3D pelvic motion, dynamic weight offloading, pediatric application</div>
+                </div>
+                <div class="topic-item" data-level="3" data-idx="4">
+                  <div class="topic-check" onclick="toggleCheck(this)"></div>
+                  <div class="topic-icon">📋</div>
+                  <div class="topic-text"><strong>Platform Comparison & Selection</strong>เลือก RAGT system ให้ตรงกับ patient profile — body specs, diagnosis, goals</div>
+                </div>
+                <div class="topic-item" data-level="3" data-idx="5">
+                  <div class="topic-check" onclick="toggleCheck(this)"></div>
+                  <div class="topic-icon">🩹</div>
+                  <div class="topic-text"><strong>DKES Technique</strong>Dynamic Knee Control Elastic Sling — เทคนิค low-tech สำหรับ knee hyperextension + foot drop</div>
+                </div>
+              </div>
+              <div class="resources-row">
+                <span style="font-family:'DM Mono',monospace;font-size:0.65rem;color:var(--text-muted);letter-spacing:0.08em;align-self:center;">RESOURCES :</span>
+                <a class="resource-chip internal" href="https://rehabarchitect.github.io/RAGT-comparison/" target="_blank">→ RAGT Comparison Table</a>
+                <a class="resource-chip internal" href="https://rehabarchitect.github.io/Dynamic-Knee-Control-Elastic-Sling-Innovation/" target="_blank">→ DKES Innovation Page</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LEVEL 4 -->
+      <div class="level-card" data-level="4">
+        <div class="level-dot l4"></div>
+        <div class="level-inner l4-card" id="card4">
+          <div class="level-header" onclick="toggleLevel(4)">
+            <div>
+              <div class="level-num l4">LEVEL 04</div>
+              <div class="level-title">Complex Cases & Advanced Practice</div>
+              <div class="level-desc">Stroke, SCI, TBI — การจัดการกรณีซับซ้อน แนวคิด neuroplasticity ขั้นสูง และการบันทึก/เผยแพร่ case เพื่อพัฒนาวิชาชีพ</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.5rem;">
+              <span class="level-badge badge-l4">ADVANCED</span>
+              <span class="level-toggle">▾</span>
+            </div>
+          </div>
+          <div class="level-body" id="body4">
+            <div class="level-body-inner">
+              <div class="topics-grid" id="topics4">
+                <div class="topic-item" data-level="4" data-idx="0">
+                  <div class="topic-check" onclick="toggleCheck(this)"></div>
+                  <div class="topic-icon">🧠</div>
+                  <div class="topic-text"><strong>Stroke Gait Rehabilitation</strong>Hemiplegia, spasticity management, recovery trajectory, RAGT integration</div>
+                </div>
+                <div class="topic-item" data-level="4" data-idx="1">
+                  <div class="topic-check" onclick="toggleCheck(this)"></div>
+                  <div class="topic-icon">🏥</div>
+                  <div class="topic-text"><strong>Spinal Cord Injury</strong>ASIA classification, incomplete SCI, neurological reclassification, long-term RAGT strategy</div>
+                </div>
+                <div class="topic-item" data-level="4" data-idx="2">
+                  <div class="topic-check" onclick="toggleCheck(this)"></div>
+                  <div class="topic-icon">💥</div>
+                  <div class="topic-text"><strong>Traumatic Brain Injury</strong>Cognitive-motor interaction, attention demands in gait, safety considerations</div>
+                </div>
+                <div class="topic-item" data-level="4" data-idx="3">
+                  <div class="topic-check" onclick="toggleCheck(this)"></div>
+                  <div class="topic-icon">📈</div>
+                  <div class="topic-text"><strong>Long-term Outcome Tracking</strong>บันทึก trajectory ผู้ป่วยระยะยาว — ตัวชี้วัดที่มีความหมาย และการปรับโปรแกรม</div>
+                </div>
+                <div class="topic-item" data-level="4" data-idx="4">
+                  <div class="topic-check" onclick="toggleCheck(this)"></div>
+                  <div class="topic-icon">📝</div>
+                  <div class="topic-text"><strong>Case Documentation & Reporting</strong>การบันทึก case อย่างเป็นระบบเพื่อ education และ publication</div>
+                </div>
+                <div class="topic-item" data-level="4" data-idx="5">
+                  <div class="topic-check" onclick="toggleCheck(this)"></div>
+                  <div class="topic-icon">🔬</div>
+                  <div class="topic-text"><strong>Translational Research in Gait</strong>จาก clinical observation สู่ research question — first step ของ evidence generation</div>
+                </div>
+              </div>
+              <div class="resources-row">
+                <span style="font-family:'DM Mono',monospace;font-size:0.65rem;color:var(--text-muted);letter-spacing:0.08em;align-self:center;">RESOURCES :</span>
+                <a class="resource-chip internal" href="https://rehabarchitect.github.io/RehabArchitect-Lab/" target="_blank">→ Clinical Case Archive</a>
+                <span class="resource-chip">ASIA Classification Guidelines</span>
+                <span class="resource-chip">Cochrane: RAGT in Stroke</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- TOOLS -->
+  <section>
+    <p class="section-label">04 — Clinical Tools</p>
+    <h2 class="section-title">เครื่องมือ<em>ที่ใช้งานได้จริง</em></h2>
+    <p class="section-desc">เปิดใช้ได้เลย ไม่ต้อง login ไม่มีค่าใช้จ่าย</p>
+
+    <div class="tools-grid">
+      <a class="tool-card" href="https://rehabarchitect.github.io/RAGT-Readiness-Score-Tool-V1/" target="_blank">
+        <span class="tool-card-arrow">↗</span>
+        <div class="tool-card-tag">CLINICAL DECISION SUPPORT</div>
+        <div class="tool-card-title">RG-RST Scoring Tool</div>
+        <div class="tool-card-desc">8-domain readiness scoring สำหรับการคัดเลือกผู้ป่วยเข้า RAGT — EksoNR, HIWIN, R-GAIT</div>
+      </a>
+      <a class="tool-card" href="https://rehabarchitect.github.io/RAGT-comparison/" target="_blank">
+        <span class="tool-card-arrow">↗</span>
+        <div class="tool-card-tag">REFERENCE TABLE</div>
+        <div class="tool-card-title">RAGT Device Comparison</div>
+        <div class="tool-card-desc">ตาราง spec และ contraindication ของ HIWIN, R-GAIT, EksoNR — อัปเดต v3 MAY 2026</div>
+      </a>
+      <a class="tool-card" href="https://rehabarchitect.github.io/Dynamic-Knee-Control-Elastic-Sling-Innovation/" target="_blank">
+        <span class="tool-card-arrow">↗</span>
+        <div class="tool-card-tag">INNOVATION</div>
+        <div class="tool-card-title">DKES Technique</div>
+        <div class="tool-card-desc">เทคนิค elastic bandage สำหรับ knee hyperextension + foot drop — biomechanical rationale</div>
+      </a>
+      <a class="tool-card" href="https://rehabarchitect.github.io/RehabArchitect-Lab/" target="_blank">
+        <span class="tool-card-arrow">↗</span>
+        <div class="tool-card-tag">CASE LEARNING</div>
+        <div class="tool-card-title">RehabArchitect Lab</div>
+        <div class="tool-card-desc">Anonymous clinical cases พร้อม reasoning — เรียนรู้จากกรณีจริงในการปฏิบัติงาน</div>
+      </a>
+    </div>
+  </section>
+
+  <hr class="divider" />
+
+  <!-- FOOTER -->
+  <footer>
+    <div>
+      <div class="footer-brand">Rehab Architect</div>
+      <div class="footer-note" style="margin-top:0.4rem;">ประวิตร พระโคศรี, M.Sc. PT · License ก.9573 · Thai Red Cross Rehabilitation Center</div>
+    </div>
+    <div class="footer-links">
+      <a href="https://rehabarchitect.github.io/rehabarchitect.com/">Portfolio</a>
+      <a href="https://rehabarchitect.github.io/Prawit-Prakosre-CV/">CV</a>
+      <a href="https://rehabarchitect.github.io/RehabArchitect-Lab/">Lab</a>
+      <a href="https://www.tiktok.com/@rehabarchitect.th" target="_blank">TikTok</a>
+      <a href="https://linkedin.com/in/prawit-prakosre" target="_blank">LinkedIn</a>
+    </div>
+    <div class="footer-note">FREE · OPEN ACCESS · No course fees</div>
+  </footer>
+
+  <script>
+    // ── PROGRESS STORAGE ──
+    const STORE_KEY = 'ra_gait_progress';
+
+    function getProgress() {
+      try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; }
+      catch { return {}; }
+    }
+
+    function saveProgress(data) {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch {}
+    }
+
+    function updateProgressBars() {
+      const data = getProgress();
+      [1,2,3,4].forEach(lv => {
+        const items = document.querySelectorAll(`[data-level="${lv}"] .topic-check`);
+        const total = items.length;
+        let done = 0;
+        items.forEach((el, i) => {
+          const key = `l${lv}_${i}`;
+          if (data[key]) { el.classList.add('checked'); done++; }
+          else el.classList.remove('checked');
+        });
+        const pct = total ? Math.round(done/total*100) : 0;
+        document.getElementById(`pb${lv}`).style.width = pct + '%';
+        document.getElementById(`pp${lv}`).textContent = pct + '%';
+      });
+    }
+
+    function toggleCheck(el) {
+      const item = el.closest('[data-level]');
+      const lv = item.dataset.level;
+      const idx = item.dataset.idx;
+      const key = `l${lv}_${idx}`;
+      const data = getProgress();
+      data[key] = !data[key];
+      saveProgress(data);
+      updateProgressBars();
+    }
+
+    function resetProgress() {
+      if (confirm('รีเซ็ต progress ทั้งหมด?')) {
+        try { localStorage.removeItem(STORE_KEY); } catch {}
+        updateProgressBars();
+      }
+    }
+
+    // ── ACCORDION ──
+    function toggleLevel(n) {
+      const card = document.getElementById(`card${n}`);
+      card.classList.toggle('open');
+    }
+
+    // ── SCROLL REVEAL ──
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('visible'); }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.level-card').forEach(el => observer.observe(el));
+
+    // ── INIT ──
+    updateProgressBars();
+  </script>
+
+</body>
+</html>
